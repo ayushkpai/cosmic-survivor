@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05010f" />
+  <title>Cosmic Survivor — 45 Second Space Arcade</title>
+  <meta name="description" content="Survive 45 seconds in a neon asteroid field. Dodge asteroids, collect energy crystals, and chase the high score." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="game" id="game">
+    <canvas id="gameCanvas" aria-label="Cosmic Survivor game area"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+
+    <header class="hud" id="hud" aria-label="Game status">
+      <div class="hud-cluster hud-left">
+        <div class="score-panel">
+          <span class="hud-label">Score</span>
+          <span class="score-value" id="scoreValue">0</span>
+          <span class="best-value">Best <b id="bestValue">0</b></span>
+        </div>
+      </div>
+
+      <div class="hud-cluster hud-center">
+        <div class="timer" id="timer">
+          <svg viewBox="0 0 100 100" class="timer-ring" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#5ee7ff" />
+                <stop offset="55%" stop-color="#7c5cff" />
+                <stop offset="100%" stop-color="#ff4fd8" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="50" cy="50" r="42" />
+            <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="42" />
+          </svg>
+          <div class="timer-readout">
+            <span id="timeValue">45</span>
+            <small>SEC</small>
+          </div>
+        </div>
+        <div class="lives" id="lives" role="img" aria-label="3 lives remaining"></div>
+      </div>
+
+      <div class="hud-cluster hud-right">
+        <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game" title="Pause (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.4" height="14" rx="1.2" /><rect x="13.6" y="5" width="3.4" height="14" rx="1.2" /></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+        </button>
+        <button class="icon-btn" id="muteBtn" type="button" aria-label="Mute sound" title="Sound (M)">
+          <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" />
+            <path d="M15.5 8.4a5 5 0 0 1 0 7.2M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" />
+            <path d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="screens">
+      <section class="screen screen-start is-active" id="startScreen" aria-labelledby="gameTitle" aria-hidden="false">
+        <div class="screen-inner">
+          <p class="kicker"><span></span>Sector 7 · Asteroid Field<span></span></p>
+          <h1 class="title" id="gameTitle">
+            <span class="title-line">Cosmic</span>
+            <span class="title-line title-accent">Survivor</span>
+          </h1>
+          <p class="tagline">Dodge the debris. Harvest the crystals.<br />Outlast the sector.</p>
+
+          <div class="brief">
+            <div class="brief-item"><span class="brief-icon">◈</span><span>Crystal <b>+20</b></span></div>
+            <div class="brief-item"><span class="brief-icon">◷</span><span>Survive <b>45s</b></span></div>
+            <div class="brief-item"><span class="brief-icon">♥</span><span><b>3</b> lives</span></div>
+          </div>
+
+          <div class="controls-hint">
+            <div class="hint-group desktop-only">
+              <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+              <span class="hint-or">or</span>
+              <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>
+            </div>
+            <div class="hint-group touch-only">Drag anywhere to fly</div>
+            <div class="hint-group hint-sub"><kbd>P</kbd> pause <span class="hint-or">·</span> <kbd>M</kbd> sound</div>
+          </div>
+
+          <button class="btn btn-primary" id="startBtn" type="button">
+            <span>Launch</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <p class="best-line">Personal best <b id="startBest">0</b></p>
+        </div>
+      </section>
+
+      <section class="screen screen-pause" id="pauseScreen" aria-labelledby="pauseTitle" aria-hidden="true">
+        <div class="screen-card">
+          <p class="kicker kicker-center">Systems Standby</p>
+          <h2 class="screen-title" id="pauseTitle">Paused</h2>
+          <p class="screen-sub">The asteroid field waits.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="resumeBtn" type="button">Resume</button>
+            <button class="btn btn-ghost" id="restartBtn" type="button">Restart</button>
+          </div>
+          <p class="key-hint">Press <kbd>P</kbd> or <kbd>Esc</kbd> to resume</p>
+        </div>
+      </section>
+
+      <section class="screen screen-end" id="endScreen" aria-labelledby="endTitle" aria-hidden="true">
+        <div class="screen-inner">
+          <p class="kicker" id="endKicker">Run Complete</p>
+          <h2 class="end-title" id="endTitle">Ship Destroyed</h2>
+          <p class="end-sub" id="endSub">The field claims another pilot.</p>
+
+          <div class="result-grid">
+            <div class="result-card"><span>Score</span><b id="finalScore">0</b></div>
+            <div class="result-card"><span>Survived</span><b id="finalTime">0.0s</b></div>
+            <div class="result-card"><span>Best</span><b id="finalBest">0</b></div>
+          </div>
+
+          <p class="record-badge" id="recordBadge" hidden>★ New personal best</p>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="replayBtn" type="button">Replay</button>
+            <button class="btn btn-ghost" id="menuBtn" type="button">Main menu</button>
+          </div>
+          <p class="key-hint">Press <kbd>Space</kbd> to fly again</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
